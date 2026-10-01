@@ -1,0 +1,32 @@
+{
+  "name": "viewlok-gateway",
+  "version": "0.100.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "description": "ViewLok, a web client for Jellyfin: its server, beside Jellyfin.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
+    "test": "tsx test/run.ts",
+    "import-jellycrowd": "node dist/cli/import-jellycrowd.js",
+    "watch": "node dist/cli/watch.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "fastify": "^5.2.1",
+    "jose": "^6.2.12",
+    "nodemailer": "^10.0.13"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}
