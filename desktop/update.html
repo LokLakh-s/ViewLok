@@ -1,0 +1,138 @@
+<!doctype html>
+<!-- The app's update, offered before the site (updates.js): « Installer » downloads it here, a bar showing how far,
+     then installs it and the app comes back by itself; « Plus tard » opens the site. Mouse, keyboard (Enter, Escape,
+     arrows) and a controller (A, B, the D-pad: Steam's Game Mode). ?go=1: downloading at once (asked from the site). -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src file:">
+  <title>ViewLok</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #070d0e; color: #e8f2ec; font: 16px/1.5 system-ui, sans-serif; }
+    main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; box-sizing: border-box; }
+    img { width: 72px; height: 72px; }
+    h1 { margin: 0; font-size: 24px; }
+    p { margin: 0; color: #9fb3a8; max-width: 440px; }
+    .buttons { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    button { border: 2px solid transparent; border-radius: 999px; padding: 10px 24px; font: 700 15px system-ui, sans-serif; cursor: pointer; outline: none; }
+    .primary { background: #1fc4b3; color: #04110a; }
+    .secondary { background: transparent; color: #e8f2ec; border-color: #2a3d33; }
+    button:focus-visible { box-shadow: 0 0 0 3px #070d0e, 0 0 0 6px #e8f2ec; }
+    .bar { width: min(440px, 80vw); height: 10px; border-radius: 999px; background: #18261f; overflow: hidden; }
+    .fill { height: 100%; width: 0; background: #1fc4b3; border-radius: 999px; transition: width .3s ease; }
+    .bar.busy .fill { width: 30%; animation: busy 1.2s ease-in-out infinite; }
+    @keyframes busy { from { margin-left: -30%; } to { margin-left: 100%; } }
+    .hint { font-size: 13px; color: #6f8478; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="icon.png" alt="">
+    <h1 id="title"></h1>
+    <p id="text"></p>
+    <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><div class="fill" id="fill"></div></div>
+    <p id="amount" aria-live="polite" hidden></p>
+    <div class="buttons" id="buttons">
+      <button type="button" class="primary" id="install"></button>
+      <button type="button" class="secondary" id="later"></button>
+    </div>
+    <p class="hint" id="hint" hidden></p>
+  </main>
+  <script>
+    const fr = navigator.language.toLowerCase().startsWith('fr');
+    if (!fr) document.documentElement.lang = 'en';
+    const T = fr ? {
+      title: 'Mise à jour disponible',
+      text: (v) => `ViewLok ${v} est sortie. L’installer prend une minute, puis l’appli redémarre toute seule.`,
+      install: 'Installer', later: 'Plus tard',
+      downloading: 'Téléchargement de la mise à jour…',
+      amount: (p, d, t) => t ? `${p} % · ${d} / ${t} Mo` : `${p} %`,
+      installing: 'Installation…', installingText: 'ViewLok redémarre toute seule dans un instant.',
+      failed: 'Le téléchargement a échoué', failedText: 'Vérifie ta connexion et réessaie. Sinon, continue : ViewLok te la reproposera au prochain démarrage.',
+      retry: 'Réessayer', go: 'Continuer',
+      hint: 'Ⓐ Valider · Ⓑ Plus tard',
+    } : {
+      title: 'Update available',
+      text: (v) => `ViewLok ${v} is out. Installing it takes a minute, then the app restarts by itself.`,
+      install: 'Install', later: 'Later',
+      downloading: 'Downloading the update…',
+      amount: (p, d, t) => t ? `${p}% · ${d} / ${t} MB` : `${p}%`,
+      installing: 'Installing…', installingText: 'ViewLok restarts by itself in a moment.',
+      failed: 'The download failed', failedText: 'Check your connection and try again. Or go on: ViewLok will offer it again at the next start.',
+      retry: 'Try again', go: 'Go on',
+      hint: 'Ⓐ Confirm · Ⓑ Later',
+    };
+    const $ = (id) => document.getElementById(id);
+    const query = new URLSearchParams(location.search);
+    const version = /^\d+\.\d+\.\d+$/.test(query.get('version') || '') ? query.get('version') : '';
+    const bridge = window.lokviewDesktop;
+    const mb = (n) => (n / 1048576).toFixed(0);
+    let step = 'offer';
+
+    function show(next) {
+      step = next;
+      const busy = next === 'downloading' || next === 'installing';
+      $('title').textContent = { offer: T.title, downloading: T.downloading, installing: T.installing, failed: T.failed }[next];
+      $('text').textContent = next === 'offer' ? T.text(version) : next === 'installing' ? T.installingText : next === 'failed' ? T.failedText : '';
+      $('text').hidden = next === 'downloading';
+      $('bar').hidden = !busy;
+      $('amount').hidden = next !== 'downloading';
+      $('buttons').hidden = busy;
+      $('install').textContent = next === 'failed' ? T.retry : T.install;
+      $('later').textContent = next === 'failed' ? T.go : T.later;
+      if (!busy) $('install').focus();
+    }
+
+    function install() {
+      if (step !== 'offer' && step !== 'failed') return;
+      show('downloading');
+      $('bar').classList.add('busy');
+      $('amount').textContent = '';
+      bridge?.updateInstall();
+    }
+    function later() {
+      if (step === 'offer' || step === 'failed') bridge?.updateLater();
+    }
+
+    bridge?.onUpdateProgress((p) => {
+      if (p.failed) return show('failed');
+      if (p.installing) { show('installing'); $('bar').classList.add('busy'); return; }
+      if (step !== 'downloading') return;
+      const pct = Math.round(p.percent);
+      $('bar').classList.remove('busy');
+      $('fill').style.width = `${pct}%`;
+      $('bar').setAttribute('aria-valuenow', String(pct));
+      $('amount').textContent = T.amount(pct, mb(p.done), p.total ? mb(p.total) : 0);
+    });
+
+    $('install').addEventListener('click', install);
+    $('later').addEventListener('click', later);
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') later();
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') (document.activeElement === $('install') ? $('later') : $('install')).focus();
+    });
+
+    // A controller (Steam's Game Mode): A presses the button in focus, B is « Plus tard », the D-pad moves between them.
+    let held = new Set();
+    function poll() {
+      const pad = [...(navigator.getGamepads?.() || [])].find(Boolean);
+      if (pad) {
+        $('hint').hidden = step === 'downloading' || step === 'installing';
+        const now = new Set(pad.buttons.map((b, i) => (b.pressed ? i : -1)).filter((i) => i >= 0));
+        const pressed = (i) => now.has(i) && !held.has(i);
+        if (pressed(0)) document.activeElement?.click?.();
+        if (pressed(1)) later();
+        if (pressed(14) || pressed(15)) (document.activeElement === $('install') ? $('later') : $('install')).focus();
+        held = now;
+      }
+      requestAnimationFrame(poll);
+    }
+    $('hint').textContent = T.hint;
+    requestAnimationFrame(poll);
+
+    show('offer');
+    if (query.get('go') === '1') install();
+  </script>
+</body>
+</html>

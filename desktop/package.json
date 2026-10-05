@@ -1,0 +1,103 @@
+{
+  "name": "viewlok-desktop",
+  "version": "0.101.0",
+  "license": "AGPL-3.0-or-later",
+  "author": "ViewLok",
+  "private": true,
+  "description": "ViewLok, a web client for Jellyfin: the desktop app.",
+  "main": "main.js",
+  "desktopName": "viewlok.desktop",
+  "scripts": {
+    "start": "electron .",
+    "dist:linux": "electron-builder --linux AppImage",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg --universal"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.9"
+  },
+  "devDependencies": {
+    "electron": "44.9.3",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "org.loklakh.viewlok",
+    "productName": "ViewLok",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
+    "files": [
+      "main.js",
+      "brand.js",
+      "server.js",
+      "setup.js",
+      "setup.html",
+      "preload.js",
+      "site.js",
+      "steam.js",
+      "updates.js",
+      "journal.js",
+      "wakelock.js",
+      "bounds.js",
+      "menu.js",
+      "pads.js",
+      "offline.html",
+      "update.html",
+      "startup.js",
+      "icon.png",
+      "icons/*.png"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "LokLakh-s",
+        "repo": "ViewLok"
+      }
+    ],
+    "linux": {
+      "category": "Video",
+      "icon": "icon.png",
+      "artifactName": "viewlok-${version}.${ext}",
+      "syncDesktopName": true,
+      "executableName": "viewlok"
+    },
+    "win": {
+      "icon": "icon.png",
+      "artifactName": "viewlok-setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon-mac.png",
+      "category": "public.app-category.entertainment",
+      "darkModeSupport": true,
+      "identity": "-",
+      "artifactName": "viewlok-mac-${version}.${ext}"
+    },
+    "dmg": {
+      "title": "ViewLok ${version}",
+      "artifactName": "viewlok-mac-${version}.${ext}"
+    }
+  },
+  "overrides": {
+    "minimatch@9": "^11.0.13",
+    "minimatch@10": "^11.0.13",
+    "semver@7": "^7.8.6",
+    "node-gyp": "^13.2.0",
+    "tar": "^8.0.2"
+  }
+}
