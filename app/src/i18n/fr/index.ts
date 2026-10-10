@@ -1,0 +1,27 @@
+import common from './common';
+import auth from './auth';
+import nav from './nav';
+import browse from './browse';
+import player from './player';
+import admin from './admin';
+import catalog from './catalog';
+import member from './member';
+import explore from './explore';
+import homeLayout from './homeLayout';
+import search from './search';
+import parity from './parity';
+import settings from './settings';
+import title from './title';
+import kids from './kids';
+import media from './media';
+import server from './server';
+import serverPlayback from './serverPlayback';
+import serverPlugins from './serverPlugins';
+import prefs from './prefs';
+import news from './news';
+import lists from './lists';
+import guide from './guide';
+import offline from './offline';
+import badMedia from './badMedia';
+
+export default { common, auth, nav, browse, player, catalog, admin, member, explore, homeLayout, search, parity, settings, title, kids, media, server: { ...server, ...serverPlayback, ...serverPlugins }, prefs, lists, guide, offline, badMedia, ...news };

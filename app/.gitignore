@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Metro
+.metro-health-check*
+
+# Playwright (smoke test): reports, traces and screenshots
+test-results/
+playwright-report/
+e2e/screenshots/
+
+# debug
+npm-debug.*
+
+# typescript
+*.tsbuildinfo
+
+# generated native folders (expo prebuild, scripts/build-android.sh)
+/ios/
+/android/
+
+# Real test of the player (realtest/run.py): results and screenshots
+realtest/out/
+realtest/__pycache__/
+# The local native module's Gradle output (scripts/build-android.sh)
+modules/*/android/build/

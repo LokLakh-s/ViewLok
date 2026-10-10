@@ -1,0 +1,81 @@
+{
+  "name": "viewlok-app",
+  "version": "0.101.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "description": "ViewLok, a web client for Jellyfin: the app.",
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "test": "tsx --test --test-reporter=spec 'test/**/*.test.ts'",
+    "export:web": "expo export --platform web --output-dir dist",
+    "test:e2e": "bash scripts/e2e.sh",
+    "guide:shots": "GUIDE_SHOTS=1 bash scripts/e2e.sh guide-shots.spec.ts && python3 scripts/guide-assets.py",
+    "postinstall": "patch-package"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~57.0.16",
+    "@expo/vector-icons": "^15.0.2",
+    "@formatjs/intl-displaynames": "^7.3.15",
+    "@formatjs/intl-getcanonicallocales": "^3.2.12",
+    "@formatjs/intl-locale": "^5.3.12",
+    "@react-native-community/datetimepicker": "9.1.0",
+    "expo": "~57.0.25",
+    "expo-audio": "~57.0.5",
+    "expo-build-properties": "~57.0.22",
+    "expo-clipboard": "~57.0.2",
+    "expo-constants": "~57.0.19",
+    "expo-crypto": "~57.0.3",
+    "expo-font": "~57.0.4",
+    "expo-keep-awake": "~57.0.2",
+    "expo-linking": "~57.0.11",
+    "expo-navigation-bar": "~57.0.3",
+    "expo-router": "~57.0.23",
+    "expo-screen-orientation": "~57.0.2",
+    "expo-secure-store": "~57.0.4",
+    "expo-splash-screen": "~57.0.9",
+    "expo-status-bar": "~57.0.1",
+    "expo-system-ui": "~57.0.4",
+    "expo-video": "~57.0.5",
+    "expo-web-browser": "~57.0.3",
+    "hls.js": "1.7.3",
+    "qrcode-generator": "2.0.4",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.26.0",
+    "react-native-web": "^0.21.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.10.5",
+    "@types/react": "~19.2.2",
+    "patch-package": "^8.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "decode-uri-component": "0.5.1",
+    "xcode": {
+      "uuid": "^11.1.1"
+    },
+    "@expo/cli": {
+      "zod": "^4.6.7"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.9"
+    }
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-video"
+        ]
+      }
+    }
+  }
+}

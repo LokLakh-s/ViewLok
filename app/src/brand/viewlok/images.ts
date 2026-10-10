@@ -1,0 +1,61 @@
+// ViewLok's images in the theme's colour: the ring's teal and the teal "Lok" as the accent, the gold play mark and the
+// cream "View" kept. Drawn by scripts/brand-themes.py viewlok from the generator's; the
+// brand's own teal is the original copies.
+
+import type { BrandImages } from '../types';
+
+export const viewLokImages: BrandImages = {
+  own: '1fc4b3',
+  marks: {
+    '1fc4b3': require('./images/viewlok-mark.png'),
+    '0f9c8f': require('./images/mark-0f9c8f.webp'),
+    '2bb8c6': require('./images/mark-2bb8c6.webp'),
+    '4d7cff': require('./images/mark-4d7cff.webp'),
+    '5ccf8a': require('./images/mark-5ccf8a.webp'),
+    '7bc043': require('./images/mark-7bc043.webp'),
+    '7c6cff': require('./images/mark-7c6cff.webp'),
+    '8d99ae': require('./images/mark-8d99ae.webp'),
+    'c86bfa': require('./images/mark-c86bfa.webp'),
+    'e2b84b': require('./images/mark-e2b84b.webp'),
+    'ff4d6d': require('./images/mark-ff4d6d.webp'),
+    'ff5fa2': require('./images/mark-ff5fa2.webp'),
+    'ff7a59': require('./images/mark-ff7a59.webp'),
+    'ff9f1c': require('./images/mark-ff9f1c.webp'),
+    'ffd400': require('./images/mark-ffd400.webp'),
+  },
+  names: {
+    '1fc4b3': require('./images/viewlok-wordmark.png'),
+    '0f9c8f': require('./images/name-0f9c8f.webp'),
+    '2bb8c6': require('./images/name-2bb8c6.webp'),
+    '4d7cff': require('./images/name-4d7cff.webp'),
+    '5ccf8a': require('./images/name-5ccf8a.webp'),
+    '7bc043': require('./images/name-7bc043.webp'),
+    '7c6cff': require('./images/name-7c6cff.webp'),
+    '8d99ae': require('./images/name-8d99ae.webp'),
+    'c86bfa': require('./images/name-c86bfa.webp'),
+    'e2b84b': require('./images/name-e2b84b.webp'),
+    'ff4d6d': require('./images/name-ff4d6d.webp'),
+    'ff5fa2': require('./images/name-ff5fa2.webp'),
+    'ff7a59': require('./images/name-ff7a59.webp'),
+    'ff9f1c': require('./images/name-ff9f1c.webp'),
+    'ffd400': require('./images/name-ffd400.webp'),
+  },
+  namesOnLight: {
+    '1fc4b3': require('./images/viewlok-wordmark-on-light.png'),
+    '0f9c8f': require('./images/name-on-light-0f9c8f.webp'),
+    '2bb8c6': require('./images/name-on-light-2bb8c6.webp'),
+    '4d7cff': require('./images/name-on-light-4d7cff.webp'),
+    '5ccf8a': require('./images/name-on-light-5ccf8a.webp'),
+    '7bc043': require('./images/name-on-light-7bc043.webp'),
+    '7c6cff': require('./images/name-on-light-7c6cff.webp'),
+    '8d99ae': require('./images/name-on-light-8d99ae.webp'),
+    'c86bfa': require('./images/name-on-light-c86bfa.webp'),
+    'e2b84b': require('./images/name-on-light-e2b84b.webp'),
+    'ff4d6d': require('./images/name-on-light-ff4d6d.webp'),
+    'ff5fa2': require('./images/name-on-light-ff5fa2.webp'),
+    'ff7a59': require('./images/name-on-light-ff7a59.webp'),
+    'ff9f1c': require('./images/name-on-light-ff9f1c.webp'),
+    'ffd400': require('./images/name-on-light-ffd400.webp'),
+  },
+  nameRatio: 963 / 180,
+};
