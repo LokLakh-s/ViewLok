@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'org.loklakh.viewlok'
+version = '0.1.0'
+
+android {
+  namespace "org.loklakh.viewlok.media"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // FFmpeg's audio decoders for Media3, as Jellyfin builds them (GPL-3.0): AC3, E-AC3, DTS, TrueHD, FLAC, ALAC, MP3,
+  // AAC on any phone, where it has no decoder of its own. Its Media3 version must be expo-video's (1.9.0).
+  implementation "org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1"
+}
