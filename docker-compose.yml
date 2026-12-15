@@ -1,0 +1,71 @@
+# ViewLok beside Jellyfin. The rest is in docs/installation.md.
+#   1. write your Jellyfin API key in a file named .env, next to this one:  JELLYFIN_API_KEY=...
+#   2. set the two addresses below
+#   3. docker compose up -d, then open http://<this machine>:8097
+
+services:
+  viewlok:
+    image: ghcr.io/loklakh-s/viewlok:latest
+    container_name: viewlok
+    restart: unless-stopped
+    ports:
+      - "8097:8080"
+    environment:
+      - TZ=Etc/UTC
+      # Jellyfin as this container reaches it: its name when it is in this file or on the same Docker network, else its IP
+      # address. Never "localhost", which is this container itself.
+      - JELLYFIN_URL=http://jellyfin:8096
+      - JELLYFIN_API_KEY=${JELLYFIN_API_KEY}
+      # Jellyfin as the members' browsers and phones reach it.
+      - JELLYFIN_PUBLIC_URL=http://192.168.1.10:8096
+      # ViewLok's own address, for the links in the e-mails. Optional.
+      # - SITE_URL=https://viewlok.example.com
+      # Behind a reverse proxy: its address, or Docker's network it comes through. Optional, see docs/reverse-proxy.md.
+      # - TRUSTED_PROXIES=10.0.0.2
+      # The media's disk as this container sees it: requests wait when it is nearly full. Optional, with the line below.
+      # - STORAGE_PATH=/media
+    volumes:
+      - viewlok-data:/data
+      # - ./media:/media:ro
+
+  # Already have Jellyfin? Leave this service out.
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+    volumes:
+      - ./jellyfin/config:/config
+      - ./jellyfin/cache:/cache
+      - ./media:/media
+
+  # Requests, all optional: Radarr (films), Sonarr (series) and the torrent client they use. ViewLok works without them:
+  # requests then wait, approved, for someone to add the title by hand.
+  #
+  # radarr:
+  #   image: lscr.io/linuxserver/radarr:latest
+  #   container_name: radarr
+  #   restart: unless-stopped
+  #   ports: ["7878:7878"]
+  #   environment: [PUID=1000, PGID=1000, TZ=Etc/UTC]
+  #   volumes: ["./radarr:/config", "./media:/media"]
+  #
+  # sonarr:
+  #   image: lscr.io/linuxserver/sonarr:latest
+  #   container_name: sonarr
+  #   restart: unless-stopped
+  #   ports: ["8989:8989"]
+  #   environment: [PUID=1000, PGID=1000, TZ=Etc/UTC]
+  #   volumes: ["./sonarr:/config", "./media:/media"]
+  #
+  # qbittorrent:
+  #   image: lscr.io/linuxserver/qbittorrent:latest
+  #   container_name: qbittorrent
+  #   restart: unless-stopped
+  #   ports: ["8080:8080"]
+  #   environment: [PUID=1000, PGID=1000, TZ=Etc/UTC, WEBUI_PORT=8080]
+  #   volumes: ["./qbittorrent:/config", "./media:/media"]
+
+volumes:
+  viewlok-data:
