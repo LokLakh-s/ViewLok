@@ -511,7 +511,8 @@ export function requestRoutes(r: Router, d: RequestRoutesDeps) {
     const more = d.moreMedia ? await d.moreMedia(caller.id).catch(() => [] as object[]) : [];
     return ok(reply, [...all.filter((x) => x.userId === caller.id && x.status === 'Available').map((x) => ({
       RequestId: x.id, MediaType: x.mediaType, TmdbId: x.tmdbId, Title: x.title, PosterPath: x.posterPath, Season: x.season, Episode: x.episode,
-      JellyfinItemId: x.jellyfinItemId, SizeBytes: d.index.getSizeBytes(x.mediaType, x.tmdbId, x.season, x.episode),
+      // What its row opens: a series' row is the series, whatever part of it is owned (29/12/2026).
+      JellyfinItemId: d.index.findItemId(x.mediaType, x.tmdbId) ?? x.jellyfinItemId, SizeBytes: d.index.getSizeBytes(x.mediaType, x.tmdbId, x.season, x.episode),
       OwnerCount: new Set(owners.filter((o) => o.tmdbId === x.tmdbId && o.mediaType === x.mediaType && overlaps(x.season, x.episode, o.season, o.episode)).map((o) => o.userId)).size,
       DeletionRequestedAt: x.deletionRequestedAt,
       DeletionAt: x.deletionRequestedAt === null ? null : new Date(Date.parse(x.deletionRequestedAt) + retentionHours * 3600_000).toISOString(),

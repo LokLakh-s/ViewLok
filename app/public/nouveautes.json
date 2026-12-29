@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.101.3",
+    "date": "2026-12-30",
+    "items": [
+      {
+        "kind": "fixed",
+        "text": {
+          "fr": "Mes médias, une notification ou un e-mail ouvrent la série ou sa saison, plus jamais un épisode au hasard.",
+          "en": "My media, a notification or an e-mail opens the series or its season, never an episode at random any more."
+        }
+      }
+    ]
+  },
+  {
     "version": "0.101.2",
     "date": "2026-12-29",
     "items": [

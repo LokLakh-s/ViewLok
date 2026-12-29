@@ -2,7 +2,7 @@
   "expo": {
     "name": "ViewLok",
     "slug": "viewlok",
-    "version": "0.101.2",
+    "version": "0.101.3",
     "orientation": "default",
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",

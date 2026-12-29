@@ -144,11 +144,15 @@ export class RequestReconciler {
   }
 
   /**
-   * ResolveItemId (:238-246): a TV request with a season needs an episode of that season (or the
-   * episode itself); otherwise the movie or the series (which counts only with an episode).
+   * ResolveItemId (:238-246): the item a request holds, null while it is not there. A TV request with a season needs
+   * an episode of that season (or the episode itself); otherwise the movie or the series (which counts only with an
+   * episode). A season's is its Season item (29/12/2026), as a claimed one's (ownership.ts): JellyCrowd kept the
+   * episode found, of any number, and « Mes médias », a notification or an e-mail opened the season on it.
    */
   resolveItemId(r: RequestRecord): string | null {
-    if (r.mediaType === 'tv' && r.season !== null) return this.d.index.findEpisodeItemId(r.tmdbId, r.season, r.episode);
-    return this.d.index.findItemId(r.mediaType, r.tmdbId);
+    if (r.mediaType !== 'tv' || r.season === null) return this.d.index.findItemId(r.mediaType, r.tmdbId);
+    const episode = this.d.index.findEpisodeItemId(r.tmdbId, r.season, r.episode);
+    if (episode === null || r.episode !== null) return episode;
+    return this.d.index.findSeasonItemId(r.tmdbId, r.season) ?? episode;
   }
 }

@@ -107,6 +107,38 @@ test('a file of two episodes (S01E01-E02) counts for both: the season is deliver
   assert.equal(requests.store.get(e2.id)!.jellyfinItemId, id(71));
 });
 
+test('a season opens as a season (29/12/2026, a series never begun opened on its episode 4): a request holds the season\'s item, never one of its episodes; one held before is corrected; « Mes médias » opens the series', async () => {
+  m.tmdb.on('/tv/80/season/1', { json: { episodes: [1, 2].map((n) => ({ season_number: 1, episode_number: n, air_date: '2026-04-0' + n })) } });
+  const carol = m.member('carol');
+  index(id(80), 'Series', { tmdbId: 80 });
+  index(id(89), 'Season', { seriesId: id(80), season: 1 });
+  // Jellyfin's ids follow no order: the lowest here is episode 2.
+  index(id(81), 'Episode', { seriesId: id(80), season: 1, episode: 2 });
+  index(id(82), 'Episode', { seriesId: id(80), season: 1, episode: 1 });
+  const season = requests.store.create({ userId: alice.id, tmdbId: 80, mediaType: 'tv', title: 'Body', season: 1, status: 'Approved' });
+  const held = requests.store.create({ userId: bob.id, tmdbId: 80, mediaType: 'tv', title: 'Body', season: 1, status: 'Available', jellyfinItemId: id(81), availableAt: at() });
+  await requests.reconciler.reconcile();
+  assert.equal(requests.store.get(season.id)!.status, 'Available');
+  assert.equal(requests.store.get(season.id)!.jellyfinItemId, id(89));
+  assert.equal(requests.store.get(held.id)!.jellyfinItemId, id(89), 'corrected');
+  assert.equal(requests.store.get(held.id)!.availableAt, held.availableAt, 'its period unchanged');
+
+  // An episode asked for on its own keeps its item; its row of « Mes médias » is the series all the same.
+  const episode = requests.store.create({ userId: carol.id, tmdbId: 80, mediaType: 'tv', title: 'Body', season: 1, episode: 2, status: 'Approved' });
+  await requests.reconciler.reconcile();
+  assert.equal(requests.store.get(episode.id)!.jellyfinItemId, id(81));
+  for (const who of [alice, bob, carol]) {
+    const media = (await m.get('/Quota/MyMedia', who)).json as { TmdbId: number; JellyfinItemId: string }[];
+    assert.deepEqual(media.filter((x) => x.TmdbId === 80).map((x) => x.JellyfinItemId), [id(80)]);
+  }
+
+  // Its episodes gone, the season's item left behind (Jellyfin keeps it): no longer available.
+  unindex(id(81));
+  unindex(id(82));
+  await requests.reconciler.reconcile();
+  assert.equal(requests.store.get(season.id)!.status, 'Approved');
+});
+
 test('« Relier à un film » (01/11/2026): a documentary with no TMDB id answers two requests: its id written, both available and told, not put back', async () => {
   const boss = m.member('boss', { IsAdministrator: true });
   const jf = m.world.jellyfin;
