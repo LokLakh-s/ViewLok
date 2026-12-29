@@ -5,7 +5,7 @@ reports, polls, notifications, history and settings, the keys and passwords amon
 
 Do it on a new ViewLok, before setting anything: a line already in ViewLok is never replaced.
 
-1. Install ViewLok ([installation.md](installation.md)) with `LOKVIEW_ACTIVE=false` in its environment, so that it does not
+1. Install ViewLok ([installation.md](installation.md)) with `VIEWLOK_ACTIVE=false` in its environment, so that it does not
    act beside the plugin. Start it once, then stop it: `docker compose stop viewlok`.
 
 2. Try the import. It writes nothing and prints counts. Replace `/path/to/jellyfin/config` with Jellyfin's configuration
@@ -24,7 +24,7 @@ Do it on a new ViewLok, before setting anything: a line already in ViewLok is ne
 4. In Jellyfin, Dashboard › Plugins: disable JellyCrowd and restart Jellyfin. Both must never act at the same time: each would
    send and delete on its own.
 
-5. Remove `LOKVIEW_ACTIVE=false`, then `docker compose up -d viewlok`, and look at Administration › ViewLok settings ›
+5. Remove `VIEWLOK_ACTIVE=false`, then `docker compose up -d viewlok`, and look at Administration › ViewLok settings ›
    Diagnostics.
 
 Things to know:

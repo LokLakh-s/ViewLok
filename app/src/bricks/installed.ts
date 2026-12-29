@@ -63,6 +63,9 @@ export const brickStorage: readonly StorageSection[] = bricks.flatMap((b) => (b.
 /** Their Radarr folders in Réglages › Téléchargement. */
 export const brickRadarrFolders = bricks.flatMap((b) => b.radarrFolders ?? []);
 
+/** Their settings in Réglages › Général. */
+export const brickGeneralFields = bricks.flatMap((b) => b.generalFields ?? []);
+
 /** Their bands above the member's screens. */
 export const brickBands = (): readonly BrickBand[] => bricks.flatMap((b) => b.bands ?? []);
 

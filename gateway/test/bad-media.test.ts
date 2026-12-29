@@ -10,7 +10,7 @@ import { assert, run, test } from './helpers/harness.js';
 import { startMembers } from './helpers/members.js';
 import type { HttpRequest } from './helpers/fake-http.js';
 
-const m = await startMembers({ LOKVIEW_ACTIVE: 'true', WATCH_JELLYFIN: 'true' });
+const m = await startMembers({ VIEWLOK_ACTIVE: 'true', WATCH_JELLYFIN: 'true' });
 const arr = m.outbound;
 m.set({ RadarrUrl: `${arr.url}/radarr`, RadarrApiKey: 'k', SonarrUrl: `${arr.url}/sonarr`, SonarrApiKey: 'k' });
 const alice = m.member('alice');
@@ -47,7 +47,7 @@ const sonarr = {
 };
 const grab = (hid: number, key: string, idOf: number, source: string, hash: string) => ({
   id: hid, [key]: idOf, eventType: 'grabbed', sourceTitle: source, downloadId: hash, date: '2026-11-01T10:00:00Z',
-  data: { downloadUrl: `http://prowlarr:9696/3/download?apikey=secret&link=${hash}`, indexer: 'YGG (Prowlarr)', publishedDate: '2026-10-30T08:00:00Z', size: '4200000000', indexerId: '3' },
+  data: { downloadUrl: `http://prowlarr:9696/3/download?apikey=secret&link=${hash}`, indexer: 'Tracker (Prowlarr)', publishedDate: '2026-10-30T08:00:00Z', size: '4200000000', indexerId: '3' },
 });
 let markFails = false;
 const pushed: Record<string, unknown>[] = [];
@@ -170,7 +170,7 @@ test('undone by the owner: the torrent allowed again and grabbed again while the
   assert.deepEqual([undone.json.Report.Status, undone.json.Report.CancelledBy, undone.json.Report.CanUndo], ['cancelled', 'alice', false]);
   assert.deepEqual(radarr.blocklist, []);
   assert.deepEqual(pushed.map((p) => [p.title, p.downloadUrl, p.protocol, p.indexer, p.indexerId, p.tmdbId]),
-    [['Dune.2021.CAM.x264', 'http://prowlarr:9696/3/download?apikey=secret&link=HASHDUNE', 'torrent', 'YGG (Prowlarr)', 3, 438631]]);
+    [['Dune.2021.CAM.x264', 'http://prowlarr:9696/3/download?apikey=secret&link=HASHDUNE', 'torrent', 'Tracker (Prowlarr)', 3, 438631]]);
   await m.settle();
   assert.deepEqual(bells(bob).map((b) => [b.event, b.title]), [['BadMediaMine', 'Dune']]);
   assert.match(bells(bob)[0]!.message, /alice a annulé ton signalement/);

@@ -8,7 +8,7 @@ import { deviceHeader, makeApp, startWorld } from './helpers/setup.js';
 
 const world = await startWorld();
 const { jellyfin } = world;
-const t = makeApp(world, { LOKVIEW_ACTIVE: 'true', WATCH_JELLYFIN: 'true' });
+const t = makeApp(world, { VIEWLOK_ACTIVE: 'true', WATCH_JELLYFIN: 'true' });
 await t.app.ready();
 t.app.watcher?.stop();
 

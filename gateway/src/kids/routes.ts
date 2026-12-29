@@ -15,7 +15,7 @@
 //   DELETE /kids/admin/children/:childId    deletes it, its Jellyfin account with it (decided 02/10/2026)
 //   DELETE /kids/admin/pins/:parentId       forgets a parent's code (forgotten: they choose a new one)
 //
-// Until ViewLok acts (LOKVIEW_ACTIVE), JellyCrowd manages the child accounts: what would change a Jellyfin
+// Until ViewLok acts (VIEWLOK_ACTIVE), JellyCrowd manages the child accounts: what would change a Jellyfin
 // account or session (the administration's writes, a switch to a child) is refused (lokview_inactive). Going
 // back to the parent never is: a device handed over before ViewLok stopped acting must come back.
 
@@ -73,7 +73,7 @@ export function registerKidsRoutes(app: FastifyInstance, ctx: KidsContext, limit
   };
   const acting = (log: FastifyBaseLogger) => {
     if (ctx.config.active) return;
-    log.info('child accounts: refused, ViewLok does not act yet (LOKVIEW_ACTIVE off)');
+    log.info('child accounts: refused, ViewLok does not act yet (VIEWLOK_ACTIVE off)');
     throw new SignInError('lokview_inactive');
   };
   const invalid = (log: FastifyBaseLogger, what: string): never => {

@@ -2,7 +2,7 @@
 // (JC/Services/DownloadDispatcher.cs, line references below). Only Radarr/Sonarr ("servarr") is
 // kept (decided 02/10); a "webhook" or "script" backend counts as none.
 //
-// Nothing reaches a backend while ViewLok is not active (LOKVIEW_ACTIVE, switched on at the
+// Nothing reaches a backend while ViewLok is not active (VIEWLOK_ACTIVE, switched on at the
 // changeover): the dispatcher then behaves as with no backend configured, as JellyCrowd does.
 //
 // Every backend operation of a title runs under its lock, after reading the request again (lesson 15).
@@ -42,7 +42,7 @@ export interface DispatcherOptions {
   directory: UserDirectory;
   titles: KeyedLock;
   log: FastifyBaseLogger;
-  /** ViewLok acts (LOKVIEW_ACTIVE); false: no backend is ever called. */
+  /** ViewLok acts (VIEWLOK_ACTIVE); false: no backend is ever called. */
   active: () => boolean;
   /** A child account (its titles go to the Enfants folder: servarr/download-client.ts). */
   isChild?: (userId: string) => boolean;

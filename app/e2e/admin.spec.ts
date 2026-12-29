@@ -103,19 +103,19 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(row(page, 'The Bear (2022) · S3')).toBeVisible();
     await rowMenu(page, 'The Bear (2022) · S3', 'Donner un torrent');
     const field = page.getByRole('textbox', { name: 'Lien ou hash du torrent' });
-    await field.fill('https://www.yggreborn.org/torrent/1');
+    await field.fill('https://www.tracker.example/torrent/1');
     await page.getByRole('button', { name: 'Envoyer' }).click();
     await expect(page.getByText('Il manque à ce torrent les épisodes 9, 10 de la saison 3 : rien n’a été envoyé.')).toBeVisible();
     await shot(page, `admin-torrent-${theme}-desktop`);
     await page.setViewportSize(PHONE);
     await page.waitForTimeout(200);
     await shot(page, `admin-torrent-${theme}-phone`);
-    await field.fill('https://www.yggreborn.org/torrent/379783');
+    await field.fill('https://www.tracker.example/torrent/379783');
     await field.press('Enter');
     await expect(notice(page)).toContainText('Saison 3 envoyée à Sonarr : 10 fichiers, 3,1 Go.');
     await expect(field).toHaveCount(0);
     expect(rec.jellycrowd.filter((c) => c.path.endsWith('/Torrent')).map((c) => c.body)).toEqual([
-      { Source: 'https://www.yggreborn.org/torrent/1' }, { Source: 'https://www.yggreborn.org/torrent/379783' },
+      { Source: 'https://www.tracker.example/torrent/1' }, { Source: 'https://www.tracker.example/torrent/379783' },
     ]);
   });
 }

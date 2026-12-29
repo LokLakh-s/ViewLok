@@ -46,7 +46,7 @@ export function makeApp(world: World, env: Record<string, string> = {}, deps: Te
     LOG_LEVEL: 'debug',
     // A test that wants them says so.
     WATCH_JELLYFIN: 'false',
-    LOKVIEW_ACTIVE: 'false',
+    VIEWLOK_ACTIVE: 'false',
     ...env,
   };
   const config: Config = loadConfig(full);

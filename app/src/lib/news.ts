@@ -12,7 +12,7 @@ export interface NewsItem { kind: NewsKind; text: NewsText; detail?: NewsText; a
 export interface NewsRelease { version: string; date: string; title?: NewsText; items: NewsItem[] }
 
 /** The newest entry's version: test/news.test.ts checks it is public/nouveautes.json's first. */
-export const NEWS_LATEST = '0.101.0';
+export const NEWS_LATEST = '0.101.2';
 
 export const loadNews = async (): Promise<NewsRelease[]> => (await import('../../public/nouveautes.json')).default as NewsRelease[];
 

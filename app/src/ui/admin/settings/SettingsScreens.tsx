@@ -7,14 +7,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform, Text, View } from 'react-native';
 import type { Href } from 'expo-router';
-import { brickRadarrFolders } from '@/bricks/installed';
+import { brickGeneralFields, brickRadarrFolders } from '@/bricks/installed';
 import { t } from '@/i18n';
 import {
   diagnostics, exportBackup, loadConfig, servarrResources, testDownload, testNotification, type DiagnosticResult, type ServarrResources, type TestResult,
 } from '@/lib/jellycrowd/admin/settings/api';
 import type { ConfigSnapshot } from '@/lib/jellycrowd/admin/settings/config';
-import { downloadGroups, SETTINGS_TABS, TAB_FIELDS, TEST_CHANNELS, type FormTab, type SettingsTab } from '@/lib/jellycrowd/admin/settings/fields';
-import { fieldsIn, type SecretDraft } from '@/lib/jellycrowd/admin/settings/form';
+import { downloadGroups, generalGroups, SETTINGS_TABS, TAB_FIELDS, TEST_CHANNELS, type FormTab, type SettingsTab } from '@/lib/jellycrowd/admin/settings/fields';
+import { fieldsIn, type FieldGroup, type SecretDraft } from '@/lib/jellycrowd/admin/settings/form';
 import { settingsTransport } from '@/lib/jellycrowd/admin/settings/transport';
 import { adminErrorMessage, adminFailure } from '@/lib/jellycrowd/admin/errors';
 import { adminHref } from '@/lib/jellycrowd/admin/routes';
@@ -52,8 +52,8 @@ export interface TabContext {
   setMessage(message: BarMessage | null): void;
 }
 
-/** Téléchargement with the bricks' Radarr folders. */
-const DOWNLOAD = downloadGroups(brickRadarrFolders);
+/** Général with the bricks' settings, Téléchargement with their Radarr folders. */
+const BRICKS_IN: Partial<Record<FormTab, FieldGroup[]>> = { general: generalGroups(brickGeneralFields), download: downloadGroups(brickRadarrFolders) };
 
 function FormTab({ tab, snapshot, setSnapshot, reload, top, after, bottom, servarr }: {
   tab: FormTab;
@@ -68,7 +68,7 @@ function FormTab({ tab, snapshot, setSnapshot, reload, top, after, bottom, serva
   const keepEdits = useRef(false);
   const saver = useSave(setSnapshot, reload);
   const clear = useCallback(() => saver.setMessage(null), [saver.setMessage]); // eslint-disable-line react-hooks/exhaustive-deps
-  const groups = useMemo(() => fieldsIn(tab === 'download' ? DOWNLOAD : TAB_FIELDS[tab], snapshot), [tab, snapshot]);
+  const groups = useMemo(() => fieldsIn(BRICKS_IN[tab] ?? TAB_FIELDS[tab], snapshot), [tab, snapshot]);
   const form = useConfigForm(groups, snapshot, clear, keepEdits);
   const changes = form.result.changed.length;
   const invalid = Object.keys(form.result.errors).length > 0;

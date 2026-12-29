@@ -100,7 +100,7 @@ function RequestEditor({ request, busy, onSave, onLink, onCancel }: {
 type TorrentAnswer = { sent: true } | { sent: false; said: string | null };
 
 /**
- * « Donner un torrent » (Requests/{id}/Torrent): its page at the indexer or its hash; the request's season of it is
+ * « Donner un torrent » (Requests/{id}/Torrent): its page at the indexer, a magnet link or its hash; the request's season of it is
  * fetched alone and handed to Sonarr. Why it was not stays under the field, to fix the link.
  */
 function TorrentEditor({ busy, onSend, onCancel }: { busy: boolean; onSend(source: string): Promise<TorrentAnswer>; onCancel(): void }) {
@@ -113,7 +113,7 @@ function TorrentEditor({ busy, onSend, onCancel }: { busy: boolean; onSend(sourc
   };
   return (
     <View style={{ gap: space.md, padding: space.md, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.accent, backgroundColor: colors.bg }}>
-      <TextField label={t('admin.requests.torrent.label')} hint={t('admin.requests.torrent.hint')} placeholder="https://www.yggreborn.org/torrent/…"
+      <TextField label={t('admin.requests.torrent.label')} hint={t('admin.requests.torrent.hint')} placeholder="https://…"
         value={source} onChangeText={(v) => { setSaid(null); setSource(v); }} onSubmit={send} autoFocus />
       <ErrorText>{said}</ErrorText>
       <Actions>

@@ -27,7 +27,7 @@ export const ERRORS = {
   name_taken: [409, 'Jellyfin refused this name: it is taken or not allowed.'],
   not_a_child_candidate: [409, 'This user cannot become a child account.'],
   provider_username_taken: [409, 'This account already belongs to another child.'],
-  lokview_inactive: [409, `${brand.name} does not act yet (LOKVIEW_ACTIVE off): the child accounts cannot be managed.`],
+  lokview_inactive: [409, `${brand.name} does not act yet (VIEWLOK_ACTIVE off): the child accounts cannot be managed.`],
   // The parent code (kids/pin.ts).
   invalid_pin: [400, 'A parent code is 4 digits.'],
   pin_required: [409, 'Choose a parent code first: it protects going back to your profile.'],

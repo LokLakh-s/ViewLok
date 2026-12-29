@@ -595,12 +595,12 @@ test('adminApi: editing, deleting the media of, and removing a request (Requests
   await adminApi.editRequest(client, 'r 1', { Status: 1, Season: 2, Episode: null, DesiredAt: '2026-10-15' });
   await adminApi.deleteRequestMedia(client, 'r1');
   await adminApi.deleteRequest(client, 'r1');
-  await adminApi.giveTorrent(client, 'r1', 'https://www.yggreborn.org/torrent/379783');
+  await adminApi.giveTorrent(client, 'r1', 'https://www.tracker.example/torrent/379783');
   assert.deepEqual(calls.map((c) => [c.method, c.url.replace('https://tv.example', ''), c.body]), [
     ['POST', '/JellyCrowd/Requests/r%201/Edit', { Status: 1, Season: 2, Episode: null, DesiredAt: '2026-10-15' }],
     ['POST', '/JellyCrowd/Requests/r1/DeleteMedia', undefined],
     ['POST', '/JellyCrowd/Requests/r1/Delete', undefined],
-    ['POST', '/JellyCrowd/Requests/r1/Torrent', { Source: 'https://www.yggreborn.org/torrent/379783' }],
+    ['POST', '/JellyCrowd/Requests/r1/Torrent', { Source: 'https://www.tracker.example/torrent/379783' }],
   ]);
 });
 

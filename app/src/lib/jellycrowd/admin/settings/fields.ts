@@ -80,8 +80,6 @@ export const TAB_FIELDS: Record<FormTab, FieldGroup[]> = {
         { kind: 'select', key: 'SegmentHwAccel', hint: true, choices: HW_ACCEL },
         { kind: 'secret', key: 'TmdbApiKey', hint: true },
         { kind: 'check', key: 'AdminTipsEnabled', hint: true },
-        // ViewLok's own (11/11/2026): the library whose titles open the audio player (gateway: library/audiobooks.ts).
-        { kind: 'text', key: 'AudiobookLibraryName', placeholder: 'Livres audios', hint: true },
       ],
     },
     {
@@ -357,6 +355,12 @@ export const TEST_CHANNELS: { channel: string; text: string }[] = [
   { channel: 'slack', text: 'Slack' },
   { channel: 'webhook', text: 'Webhook' },
 ];
+
+/** Général's blocks with the bricks' settings (bricks/types.ts, generalFields) at the end of the first one. */
+export function generalGroups(fields: readonly FieldSpec[]): FieldGroup[] {
+  if (!fields.length) return TAB_FIELDS.general;
+  return TAB_FIELDS.general.map((g) => (g.id === 'general' ? { ...g, fields: [...g.fields, ...fields] } : g));
+}
 
 /** Téléchargement's blocks with the bricks' Radarr folders (bricks/types.ts, radarrFolders), after the Enfants one. */
 export function downloadGroups(radarrFolders: readonly FieldSpec[]): FieldGroup[] {

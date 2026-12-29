@@ -3,7 +3,7 @@
 // the member API (api/server.ts) on its services.
 //
 // Everything that acts outside ViewLok's database - Radarr/Sonarr, deleting media, the scheduled
-// tasks, the reactions to the Jellyfin watch - waits for LOKVIEW_ACTIVE and for the library index
+// tasks, the reactions to the Jellyfin watch - waits for VIEWLOK_ACTIVE and for the library index
 // (the watch's first full sweep). The API answers either way.
 
 import type { FastifyBaseLogger } from 'fastify';
@@ -88,7 +88,7 @@ export interface RequestsModuleOptions {
   structure: SeriesStructure;
   log: FastifyBaseLogger;
   now: () => Date;
-  /** LOKVIEW_ACTIVE. */
+  /** VIEWLOK_ACTIVE. */
   active: () => boolean;
   /** The library index can be trusted (the watch's first full sweep succeeded). */
   libraryReady: () => boolean;

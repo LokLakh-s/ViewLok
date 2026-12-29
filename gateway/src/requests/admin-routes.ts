@@ -83,7 +83,7 @@ export function formatBytes(bytes: number): string {
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
-const INACTIVE = `${brand.name} does not act yet (LOKVIEW_ACTIVE is off): nothing is deleted.`;
+const INACTIVE = `${brand.name} does not act yet (VIEWLOK_ACTIVE is off): nothing is deleted.`;
 
 /** A deletion that did not happen: 502, Radarr/Sonarr or Jellyfin having failed (409 if wanted again). */
 function failed(reply: Parameters<typeof problem>[0], outcome: Exclude<RemovalOutcome, { done: true }>) {
@@ -112,7 +112,7 @@ export function adminDownloadRoutes(r: Router, d: AdminRoutesDeps) {
 
   /**
    * POST Maintenance/Media/{itemId}/Delete (:195-210): the item and its files at once, then the
-   * requests pointing at it (exact id). Refused while ViewLok does not act (LOKVIEW_ACTIVE).
+   * requests pointing at it (exact id). Refused while ViewLok does not act (VIEWLOK_ACTIVE).
    */
   r.post('/Maintenance/Media/:itemId/Delete', adminOnly, async (req, reply, caller) => {
     if (!d.active()) return problem(reply, 503, INACTIVE);
@@ -335,7 +335,7 @@ export async function diagnostics(d: AdminRoutesDeps): Promise<DiagnosticResult[
   // ViewLok's switch.
   result(brand.name, d.active() ? 'ok' : 'info', d.active()
     ? 'Active: requests go to the download backend, deletions and scheduled tasks run.'
-    : 'Not active (LOKVIEW_ACTIVE is off): nothing goes to Radarr/Sonarr, nothing is deleted, no scheduled task runs.');
+    : 'Not active (VIEWLOK_ACTIVE is off): nothing goes to Radarr/Sonarr, nothing is deleted, no scheduled task runs.');
 
   // CheckDataFolder (:274-291), Footprint (:293-306), GrowthEstimateAsync (:186-223).
   if (d.dataDir) {

@@ -39,12 +39,12 @@ test('the Jellyfin watch: off with WATCH_JELLYFIN=false, and then nothing acts; 
   assert.deepEqual(c.watch, { enabled: true, libraryUser: 'lokview-library', sweepMinutes: 2, fullSweepMinutes: 30 });
   const off = loadConfig({ ...MINIMAL, WATCH_JELLYFIN: 'false' });
   assert.deepEqual([off.watch.enabled, off.active], [false, false]);
-  const idle = loadConfig({ ...MINIMAL, LOKVIEW_ACTIVE: 'false' });
+  const idle = loadConfig({ ...MINIMAL, VIEWLOK_ACTIVE: 'false' });
   assert.deepEqual([idle.watch.enabled, idle.active], [true, false]);
   const problems = problemsOf({ ...MINIMAL, WATCH_JELLYFIN: 'yes', WATCH_SWEEP_MINUTES: '0' });
   assert.ok(problems.some((p) => p.startsWith('WATCH_JELLYFIN')));
   assert.ok(problems.some((p) => p.startsWith('WATCH_SWEEP_MINUTES')));
-  assert.ok(problemsOf({ ...MINIMAL, LOKVIEW_ACTIVE: 'true', WATCH_JELLYFIN: 'false' }).some((p) => p.startsWith('LOKVIEW_ACTIVE=true needs WATCH_JELLYFIN')));
+  assert.ok(problemsOf({ ...MINIMAL, VIEWLOK_ACTIVE: 'true', WATCH_JELLYFIN: 'false' }).some((p) => p.startsWith('VIEWLOK_ACTIVE=true needs WATCH_JELLYFIN')));
 });
 
 test('lists are split on commas, trimmed, without empty entries or duplicates', () => {

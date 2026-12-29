@@ -35,7 +35,7 @@ export interface MediaUsageDto {
   ExpiresAt?: string;
   /** ViewLok's server only (15/11/2026): a film filed in Documentaires or Humoristes. */
   Shelf?: MovieShelf;
-  /** A brick's medium's library (15/11/2026): its kind where it has no Shelf (« Livres audios »). */
+  /** A brick's medium's library (15/11/2026): its kind where it has no Shelf (an audiobooks library). */
   Library?: string;
 }
 

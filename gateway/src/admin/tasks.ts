@@ -4,7 +4,7 @@
 //   - GET  Maintenance/Tasks              the tasks ViewLok runs here (a task off, such as the genres without an OMDb
 //                                         key, is not listed)
 //   - POST Maintenance/Tasks/{id}/Run     202 once started (it goes on in the background), 409 when it is running or
-//                                         may not act (LOKVIEW_ACTIVE off, the library not known yet), 404 unknown
+//                                         may not act (VIEWLOK_ACTIVE off, the library not known yet), 404 unknown
 // The sources: the requests' scheduler (requests/tasks.ts: « dispatch », « deletion »), the series' genres
 // (genres/job.ts), and the bricks' own (bricks.ts), after the core's in the order of their ids.
 
@@ -67,7 +67,7 @@ export function taskRoutes(r: Router, tasks: ViewLokTasks) {
     if (!task) return notFound(reply);
     const outcome = task.run();
     if (outcome === 'running') return problem(reply, 409, 'This task is running already.');
-    if (outcome === 'refused') return problem(reply, 409, `${brand.name} does not act now (LOKVIEW_ACTIVE off, or the library not known yet).`);
+    if (outcome === 'refused') return problem(reply, 409, `${brand.name} does not act now (VIEWLOK_ACTIVE off, or the library not known yet).`);
     return reply.status(202).send({ Started: true });
   });
 }

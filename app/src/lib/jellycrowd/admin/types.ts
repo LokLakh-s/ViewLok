@@ -483,7 +483,7 @@ export interface RemovalPlanDto {
   Episode?: number;
   /** The backend the title leaves, none when none acts. */
   Backend?: 'radarr' | 'sonarr';
-  /** ViewLok acts (LOKVIEW_ACTIVE): the deletion can be made. */
+  /** ViewLok acts (VIEWLOK_ACTIVE): the deletion can be made. */
   Active: boolean;
   /** The requests within the scope, deleted with it. */
   Removed: RemovalRequestDto[];

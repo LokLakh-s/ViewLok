@@ -242,7 +242,7 @@ export function buildApp(config: Config, deps: AppDeps = {}): FastifyInstance {
     });
   } else {
     app.addHook('onReady', async () => {
-      app.log.info(config.active ? 'series genres off (OMDB_API_KEY not set): TMDB\'s stay' : 'series genres off (LOKVIEW_ACTIVE off)');
+      app.log.info(config.active ? 'series genres off (OMDB_API_KEY not set): TMDB\'s stay' : 'series genres off (VIEWLOK_ACTIVE off)');
     });
   }
 

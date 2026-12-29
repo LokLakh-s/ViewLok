@@ -228,7 +228,7 @@ export default {
     torrent: {
       action: 'Donner un torrent',
       label: 'Lien ou hash du torrent',
-      hint: 'Le lien de sa page (YggReborn…) ou son hash. Seuls les fichiers de la saison demandée sont téléchargés, puis Sonarr les prend comme d’habitude.',
+      hint: 'Le lien de sa page chez l’indexeur, un lien magnet ou son hash. Seuls les fichiers de la saison demandée sont téléchargés, puis Sonarr les prend comme d’habitude.',
       send: 'Envoyer',
       outcome: {
         sent: { one: 'Saison {season} envoyée à Sonarr : {count} fichier, {size}.', other: 'Saison {season} envoyée à Sonarr : {count} fichiers, {size}.' },

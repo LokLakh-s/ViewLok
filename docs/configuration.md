@@ -15,7 +15,7 @@ The environment holds what ViewLok needs to start. Everything else is set in the
 | `WATCH_LIBRARY_USER` | empty | a Jellyfin account (name or id) that sees every library: additions then show at once. Empty: within five minutes |
 | `WATCH_SWEEP_MINUTES` | `5` | minutes between two looks at what is new in the library |
 | `WATCH_FULL_SWEEP_MINUTES` | `60` | minutes between two looks at the whole library |
-| `LOKVIEW_ACTIVE` | as `WATCH_JELLYFIN` | `false`: nothing is sent to Radarr or Sonarr, nothing is deleted, no scheduled task runs. To try ViewLok beside a plugin that still does it |
+| `VIEWLOK_ACTIVE` | as `WATCH_JELLYFIN` | `false`: nothing is sent to Radarr or Sonarr, nothing is deleted, no scheduled task runs. To try ViewLok beside a plugin that still does it |
 | `OMDB_API_KEY` | empty | an [OMDb](https://www.omdbapi.com/apikey.aspx) key: the shows' genres completed with IMDb's. **This writes the genres in Jellyfin.** Empty: untouched |
 | `LOG_LEVEL` | `info` | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent` |
 | `LOG_RETENTION_DAYS` | `14` | days of log files kept in `/data/logs`. `0`: the container's output alone |

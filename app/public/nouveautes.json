@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.101.2",
+    "date": "2026-12-29",
+    "items": [
+      {
+        "kind": "better",
+        "admin": true,
+        "text": {
+          "fr": "L’interrupteur LOKVIEW_ACTIVE s’appelle maintenant VIEWLOK_ACTIVE. Si tu l’avais mis à false, renomme-le dans ton environnement.",
+          "en": "The LOKVIEW_ACTIVE switch is now called VIEWLOK_ACTIVE. If you set it to false, rename it in your environment."
+        }
+      },
+      {
+        "kind": "better",
+        "admin": true,
+        "text": {
+          "fr": "L’aide de « Donner un torrent » le dit enfin : un lien magnet marche aussi, comme la page du torrent chez l’indexeur ou son hash.",
+          "en": "“Give a torrent” now says so in its hint: a magnet link works too, like the torrent’s page at the indexer or its hash."
+        }
+      }
+    ]
+  },
+  {
     "version": "0.101.0",
     "date": "2026-12-29",
     "items": [

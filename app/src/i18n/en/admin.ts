@@ -228,7 +228,7 @@ const en: Shape<typeof fr> = {
     torrent: {
       action: 'Give a torrent',
       label: 'Torrent link or hash',
-      hint: 'The link of its page (YggReborn…) or its hash. Only the requested season’s files are downloaded, then Sonarr takes them as usual.',
+      hint: 'The link of its page at the indexer, a magnet link or its hash. Only the requested season’s files are downloaded, then Sonarr takes them as usual.',
       send: 'Send',
       outcome: {
         sent: { one: 'Season {season} sent to Sonarr: {count} file, {size}.', other: 'Season {season} sent to Sonarr: {count} files, {size}.' },

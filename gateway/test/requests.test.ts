@@ -562,7 +562,7 @@ test('lesson 15: a cancelled request leaves the store at once (the backend is cl
   assert.ok(!mine.json.some((x: { Id: string }) => x.Id === r.json.Id));
 });
 
-test('nothing goes to Radarr/Sonarr while ViewLok does not act (LOKVIEW_ACTIVE off)', () => {
+test('nothing goes to Radarr/Sonarr while ViewLok does not act (VIEWLOK_ACTIVE off)', () => {
   assert.equal(m.outbound.requests.length, 0);
 });
 

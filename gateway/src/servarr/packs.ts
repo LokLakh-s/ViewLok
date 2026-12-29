@@ -2,7 +2,7 @@
 // seasons in one torrent (« S01-S04 », « S01-02-03 », « Saisons 1 à 4 »). Sonarr 4 refuses them all
 // (MultiSeasonSpecification: "Multi-season releases are not supported"), cannot read « INTEGRALE », and its season search
 // asks the indexers for « S01 », which such a pack never matches. The Last Man on Earth S01 had only a VOSTFR DVDRip as a
-// season pack (it failed) when YggReborn had a MULTi 1080p integral with 58 seeders.
+// season pack (it failed) when an indexer had a MULTi 1080p integral with 58 seeders.
 //
 // ViewLok takes the season's files out of such a pack (pack-fallback.ts); here, what reads a release's name and a
 // torrent's files, without a call.

@@ -576,7 +576,7 @@ test('unowned: a title Jellyfin holds for another one is left alone; nothing goe
   }
 });
 
-test('nothing runs on a schedule while ViewLok does not act (LOKVIEW_ACTIVE off)', () => {
+test('nothing runs on a schedule while ViewLok does not act (VIEWLOK_ACTIVE off)', () => {
   assert.equal(requests.scheduler.canAct(), false);
 });
 

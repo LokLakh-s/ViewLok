@@ -40,7 +40,7 @@ export interface Config {
   /**
    * ViewLok acts: requests go to Radarr/Sonarr (once they are set), media is deleted, the scheduled tasks run. On
    * wherever the Jellyfin watch is (the library index is what availability and deletions read), unless
-   * LOKVIEW_ACTIVE=false: beside a JellyCrowd still at work.
+   * VIEWLOK_ACTIVE=false: beside a JellyCrowd still at work.
    */
   active: boolean;
   /**
@@ -154,7 +154,7 @@ export function loadConfig(env: Env = process.env): Config {
     // Unset means nginx on the same host; set but empty means no proxy at all.
     trustedProxies: networks('TRUSTED_PROXIES', env.TRUSTED_PROXIES ?? '127.0.0.1'),
     siteUrl: raw('SITE_URL').replace(/\/+$/, ''),
-    active: flag('LOKVIEW_ACTIVE', watching),
+    active: flag('VIEWLOK_ACTIVE', watching),
     storagePath: raw('STORAGE_PATH').replace(/(.)\/+$/, '$1') || null,
     watch: {
       enabled: watching,
@@ -169,7 +169,7 @@ export function loadConfig(env: Env = process.env): Config {
   if (config.omdb.url) httpUrl('OMDB_URL', config.omdb.url);
   if (config.siteUrl) httpUrl('SITE_URL', config.siteUrl);
   if (config.jellyfin.publicUrl) httpUrl('JELLYFIN_PUBLIC_URL', config.jellyfin.publicUrl);
-  if (config.active && !config.watch.enabled) problems.push('LOKVIEW_ACTIVE=true needs WATCH_JELLYFIN=true (the library index)');
+  if (config.active && !config.watch.enabled) problems.push('VIEWLOK_ACTIVE=true needs WATCH_JELLYFIN=true (the library index)');
 
   if (problems.length > 0) throw new ConfigError(problems);
   return config;

@@ -1,6 +1,6 @@
 // Seasons taken out of packs Sonarr will not take (servarr/packs.ts, servarr/pack-fallback.ts, asked 28/10/2026): the
 // names and files read, then the fallback and an administrator's torrent against an in-memory Sonarr, Prowlarr and
-// torrent client. The real calls were made by hand on 28/10/2026 (The Last Man on Earth S01 out of YggReborn's
+// torrent client. The real calls were made by hand on 28/10/2026 (The Last Man on Earth S01 out of an indexer's
 // integral: 12 files of 66 fetched, imported by Sonarr).
 //
 // Run with: npm test
@@ -136,17 +136,17 @@ test('MULTi first, then French, then the most seeded, then the smallest', () => 
 test('a torrent named by its page or its hash; Prowlarr\'s links at another of its addresses', () => {
   assert.deepEqual(parseSource('  52A12C5AC97DE787880774DD2CCAFD75160F895D '), { hash: '52a12c5ac97de787880774dd2ccafd75160f895d' });
   assert.deepEqual(parseSource('magnet:?xt=urn:btih:52a12c5ac97de787880774dd2ccafd75160f895d&dn=x'), { hash: '52a12c5ac97de787880774dd2ccafd75160f895d' });
-  assert.deepEqual(parseSource('https://www.yggreborn.org/torrent/379783'), { page: 'yggreborn.org/torrent/379783' });
+  assert.deepEqual(parseSource('https://www.tracker.example/torrent/379783'), { page: 'tracker.example/torrent/379783' });
   assert.equal(parseSource('The Last Man on Earth'), null);
   assert.equal(parseSource('ftp://x/y'), null);
-  assert.equal(pageKey('http://YggReborn.org/torrent/379783/'), 'yggreborn.org/torrent/379783');
+  assert.equal(pageKey('http://Tracker.example/torrent/379783/'), 'tracker.example/torrent/379783');
   const [release] = parseReleases([{
-    protocol: 'torrent', title: 'T', guid: 'https://www.yggreborn.org/torznab/api?t=get&token=x', infoUrl: 'https://www.yggreborn.org/torrent/379783',
+    protocol: 'torrent', title: 'T', guid: 'https://www.tracker.example/torznab/api?t=get&token=x', infoUrl: 'https://www.tracker.example/torrent/379783',
     infoHash: '52A12C5AC97DE787880774DD2CCAFD75160F895D', seeders: 58, indexerId: 3, downloadUrl: 'http://localhost:9696/3/download?apikey=K&link=L',
   }, { protocol: 'usenet', title: 'N', guid: 'n' }]);
-  assert.ok(release && matchesSource(release, parseSource('https://www.yggreborn.org/torrent/379783')!));
+  assert.ok(release && matchesSource(release, parseSource('https://www.tracker.example/torrent/379783')!));
   assert.ok(matchesSource(release!, parseSource('52a12c5ac97de787880774dd2ccafd75160f895d')!));
-  assert.ok(!matchesSource(release!, parseSource('https://www.yggreborn.org/torrent/1')!));
+  assert.ok(!matchesSource(release!, parseSource('https://www.tracker.example/torrent/1')!));
   assert.equal(rebased('http://localhost:9696/3/download?apikey=K&link=L', 'http://prowlarr:9696/'), 'http://prowlarr:9696/3/download?apikey=K&link=L');
   assert.equal(rebased('http://localhost:9696/prowlarr/3/download?apikey=K', 'http://p:1/prowlarr'), 'http://p:1/prowlarr/3/download?apikey=K');
 });
@@ -215,7 +215,7 @@ function world(o: {
   const releases = o.releases ?? [
     {
       protocol: 'torrent', title: 'The Last Man On Earth INTEGRALE MULTi 1080p WEB-DL X265 10bit-Papaya.FRENCH', guid: 'g1', size: 20e9, seeders: 58, leechers: 0,
-      indexerId: 3, infoUrl: 'https://www.yggreborn.org/torrent/379783', infoHash: INTEGRAL_HASH, publishDate: '2018-12-30T18:24:32Z',
+      indexerId: 3, infoUrl: 'https://www.tracker.example/torrent/379783', infoHash: INTEGRAL_HASH, publishDate: '2018-12-30T18:24:32Z',
       downloadUrl: 'http://prowlarr:9696/3/download?apikey=pk&link=integral',
     },
     {
@@ -231,7 +231,7 @@ function world(o: {
         { id: 2, name: 'qBittorrent', implementation: 'QBittorrent', enable: true, fields: [{ name: 'host', value: 'qbit' }, { name: 'port', value: 8090 }, { name: 'tvCategory', value: 'sonarr' }] },
       ];
     },
-    async indexers() { return [{ id: 22, name: 'YggReborn (API) (Prowlarr)', fields: [{ name: 'baseUrl', value: 'http://prowlarr-from-sonarr:9696/3/' }] }]; },
+    async indexers() { return [{ id: 22, name: 'Tracker (API) (Prowlarr)', fields: [{ name: 'baseUrl', value: 'http://prowlarr-from-sonarr:9696/3/' }] }]; },
     async seriesByTvdb(_u: string, _k: string, tvdbId: number) {
       return tvdbId === 281622 ? {
         id: 163, title: 'The Last Man on Earth', year: 2015, tvdbId, alternateTitles: [],
@@ -302,7 +302,7 @@ test('on its own: the season\'s files of the French integral, handed to Sonarr a
   assert.deepEqual(w.pushes[0], {
     title: 'The Last Man on Earth S01 MULTi 1080p WEB-DL X265 10bit-Papaya.FRENCH',
     downloadUrl: 'http://prowlarr-from-sonarr:9696/3/download?apikey=pk&link=integral', protocol: 'torrent', publishDate: '2018-12-30T18:24:32Z',
-    indexerId: 22, indexer: 'YggReborn (API) (Prowlarr)', downloadClientId: 2, size: 12 * 250_000_000, seeders: 58, leechers: 0, infoHash: INTEGRAL_HASH, tvdbId: 281622,
+    indexerId: 22, indexer: 'Tracker (API) (Prowlarr)', downloadClientId: 2, size: 12 * 250_000_000, seeders: 58, leechers: 0, infoHash: INTEGRAL_HASH, tvdbId: 281622,
   }, 'the torrent client, Sonarr\'s own indexer and address of Prowlarr, the season\'s size');
   assert.deepEqual(w.fetched, ['http://prowlarr:9696/3/download?apikey=pk&link=integral'], 'the French one first; the season pack is Sonarr\'s');
   assert.equal(await w.packs.fallback(), 0, 'not looked for again at once');
@@ -498,7 +498,7 @@ test('Sonarr\'s refusal: the torrent removed, the next pack tried; held back by 
 test('an administrator\'s torrent: by its page or its hash, the request\'s season of it', async () => {
   const w = world();
   const r = w.request({ dispatchedAt: null });
-  assert.deepEqual(packOutcomeDto((await w.packs.give(r.id, 'https://www.yggreborn.org/torrent/379783'))!), {
+  assert.deepEqual(packOutcomeDto((await w.packs.give(r.id, 'https://www.tracker.example/torrent/379783'))!), {
     Outcome: 'sent', Season: 1, Episode: null, Files: 12, SizeBytes: 3_000_000_000, Release: 'The Last Man On Earth INTEGRALE MULTi 1080p WEB-DL X265 10bit-Papaya.FRENCH',
   });
   assert.deepEqual((await w.packs.give(r.id, INTEGRAL_HASH))?.outcome, 'busy', 'already in the client');

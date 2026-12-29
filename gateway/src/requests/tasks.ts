@@ -1,7 +1,7 @@
 // ViewLok's scheduled tasks, at JellyCrowd's frequencies (docs/sortie-jellycrowd/1-demandes-telechargement.md
 // §15): each runs again an interval after its previous run ended, never twice at once. A task
 // that acts (on Radarr/Sonarr, on the library, on requests) only runs while ViewLok is active
-// (LOKVIEW_ACTIVE) AND the library index is known (the Jellyfin watch's first full sweep of this
+// (VIEWLOK_ACTIVE) AND the library index is known (the Jellyfin watch's first full sweep of this
 // run succeeded): an empty or stale index would make every ownership look gone.
 
 import type { FastifyBaseLogger } from 'fastify';

@@ -69,7 +69,7 @@ export interface MemberApiOptions {
   index: LibraryIndex;
   log: FastifyBaseLogger;
   now: () => Date;
-  /** LOKVIEW_ACTIVE: ViewLok acts (Radarr/Sonarr, deletions, scheduled tasks). */
+  /** VIEWLOK_ACTIVE: ViewLok acts (Radarr/Sonarr, deletions, scheduled tasks). */
   active?: boolean;
   /** Whether the library index can be trusted (the Jellyfin watch's first full sweep succeeded). */
   libraryReady?: () => boolean;
@@ -243,7 +243,7 @@ export function registerMemberApi(app: FastifyInstance, o: MemberApiOptions) {
     requests.start();
     // A switch changed while the gateway was down.
     if (active) void syncCollections();
-    o.log.info({ active }, active ? 'ViewLok acts (LOKVIEW_ACTIVE): requests, deletions and tasks on' : 'ViewLok does not act yet (LOKVIEW_ACTIVE off): nothing goes to Radarr/Sonarr, nothing is deleted');
+    o.log.info({ active }, active ? 'ViewLok acts (VIEWLOK_ACTIVE): requests, deletions and tasks on' : 'ViewLok does not act yet (VIEWLOK_ACTIVE off): nothing goes to Radarr/Sonarr, nothing is deleted');
   });
   app.addHook('onClose', async () => {
     if (reminder) clearInterval(reminder);

@@ -236,8 +236,6 @@ export interface PluginConfiguration extends BrickConfiguration {
   TorrentClientUrl?: string;
   TorrentClientUsername?: string;
   TorrentClientPassword?: string;
-  /** ViewLok's own (its server only, 11/11/2026): the library whose titles open the audio player, by its name. */
-  AudiobookLibraryName?: string;
   /** ViewLok's own (its server only, 17/11/2026): subtitles translated live by a local LLM, its Ollama server and model. */
   SubtitleTranslationEnabled?: boolean;
   OllamaUrl?: string;
@@ -264,7 +262,7 @@ const GIB = 1024 ** 3;
 export const LOKVIEW_ONLY_KEYS = [
   'RadarrChildRootFolderPath', 'SonarrChildRootFolderPath', 'UnownedCleanupLibraryIds', 'ExpiryWarningDays', 'DownloadsPerDay', 'DownloadSpeedMBps',
   'SeriesExpiryDays', 'PlaylistsEnabled', 'CollectionsEnabled', 'PackFallbackEnabled', 'TorrentClientUrl', 'TorrentClientUsername',
-  'TorrentClientPassword', 'AudiobookLibraryName', 'SubtitleTranslationEnabled', 'OllamaUrl', 'OllamaModel',
+  'TorrentClientPassword', 'SubtitleTranslationEnabled', 'OllamaUrl', 'OllamaModel',
   'FeedbackLinkEnabled', 'FeedbackLinkUrl', 'StorageGuardEnabled', 'StorageGuardFreePercent', 'AdminTipsEnabled',
 ] as const;
 

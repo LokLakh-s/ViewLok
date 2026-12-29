@@ -75,7 +75,7 @@ export interface IndexerRelease {
   indexerId: number;
   downloadUrl: string | null;
   magnetUrl: string | null;
-  /** Its page at the indexer (YggReborn's « /torrent/379783 »). */
+  /** Its page at the indexer (« …/torrent/379783 »). */
   infoUrl: string | null;
   guid: string;
   infoHash: string | null;

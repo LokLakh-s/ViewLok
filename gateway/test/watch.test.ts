@@ -184,7 +184,7 @@ test('the gateway runs the watch unless WATCH_JELLYFIN=false, and stops it on cl
   await off.close();
   assert.equal(jf.calls('items').length, 0, 'nothing asked of Jellyfin');
 
-  const on = buildApp(loadConfig({ ...env, LOKVIEW_ACTIVE: 'false' }), { db: openDb(':memory:'), logStream: { write() {} } });
+  const on = buildApp(loadConfig({ ...env, VIEWLOK_ACTIVE: 'false' }), { db: openDb(':memory:'), logStream: { write() {} } });
   await on.ready();
   assert.ok(on.watcher);
   await until('swept and subscribed', () => jf.calls('items').length > 0 && jf.sockets.some((s) => s.sessionsSubscribed));

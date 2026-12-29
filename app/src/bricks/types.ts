@@ -306,6 +306,8 @@ export interface AppBrick {
   readonly storage?: StorageSection;
   /** Radarr's root folders of its own in Réglages › Téléchargement, after the Enfants one. */
   readonly radarrFolders?: readonly FieldSpec[];
+  /** Settings of its own at the end of Réglages › Général's first block (their texts: addFieldTexts). */
+  readonly generalFields?: readonly FieldSpec[];
   /** Its bands above the member's screens. */
   readonly bands?: readonly BrickBand[];
   /** A notice of its own above the member's screens, after the bands: it waits while one shows. */

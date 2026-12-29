@@ -59,7 +59,7 @@ is transcoded.
 
 - **The catalogue is empty**: no TMDB API key (Administration › ViewLok settings › General).
 - **Approved requests go nowhere**: Radarr and Sonarr are not set (Download), their address is not the one the
-  *container* reaches, or `LOKVIEW_ACTIVE=false` is still in the environment (then ViewLok sends and deletes nothing).
+  *container* reaches, or `VIEWLOK_ACTIVE=false` is still in the environment (then ViewLok sends and deletes nothing).
 - **A request waits "for the quota"**: the member's quota is full; it goes on by itself once there is room.
 - **A request waits "for space"**: the media's disk is nearly full (`STORAGE_PATH`); it goes on by itself.
 - **"Not found yet"**: Radarr or Sonarr found no release; it is searched again regularly, or now with Retry.
