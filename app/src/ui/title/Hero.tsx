@@ -7,7 +7,7 @@
 // either, the wash alone.
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Image, Platform, Text, View } from 'react-native';
+import { Animated, Image, Platform, Text, View, type LayoutChangeEvent } from 'react-native';
 import { Pressable } from '@/ui/Pressable';
 import { Ionicons } from '@expo/vector-icons';
 import { t } from '@/i18n';
@@ -159,26 +159,42 @@ export function MetaLine({ facts }: { facts: readonly MetaFact[] }) {
   );
 }
 
-/** The summary, a few lines with "Plus" when it says more (measured, on the web). */
+/**
+ * The summary, a few lines with "Plus" when it says more. Measured: on the web by the text's own scroll height; in the
+ * Android app, which has none, against an unseen copy of the whole text (« Plus » never showed there until 29/12/2026).
+ */
 export function Overview({ text, lines, empty }: { text: string | null | undefined; lines: number; empty?: string }) {
   const wide = useWide();
   const [open, setOpen] = useState(false);
   const [clamped, setClamped] = useState(false);
+  // The Android app: the height shown (folded) and the whole text's.
+  const [heights, setHeights] = useState({ shown: 0, whole: 0 });
   const ref = useRef<Text>(null);
-  const measure = () => {
-    if (open || Platform.OS !== 'web') return;
+  const measure = (e: LayoutChangeEvent) => {
+    if (open) return;
+    if (Platform.OS !== 'web') {
+      const shown = e.nativeEvent.layout.height;
+      setHeights((h) => ({ ...h, shown }));
+      return;
+    }
     const el = ref.current as unknown as HTMLElement | null;
     if (el && typeof el.scrollHeight === 'number') setClamped(el.scrollHeight > el.clientHeight + 2);
   };
   useEffect(() => { setOpen(false); }, [text]);
   if (!text) return empty ? <Text style={{ color: colors.textDim, fontSize: font.body, lineHeight: 22 }}>{empty}</Text> : null;
+  const style = { color: softText(), fontSize: wide ? 16 : font.body, lineHeight: wide ? 25 : 22 };
+  const more = Platform.OS === 'web' ? clamped : heights.shown > 0 && heights.whole > heights.shown + 2;
   return (
     <View style={{ gap: 2, alignItems: 'flex-start' }}>
-      <Text ref={ref} onLayout={measure} numberOfLines={open ? undefined : lines}
-        style={{ color: softText(), fontSize: wide ? 16 : font.body, lineHeight: wide ? 25 : 22 }}>
+      {Platform.OS !== 'web' ? (
+        <View pointerEvents="none" aria-hidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', top: 0, left: 0, right: 0, opacity: 0 }}>
+          <Text onLayout={(e) => { const whole = e.nativeEvent.layout.height; setHeights((h) => ({ ...h, whole })); }} style={style}>{text}</Text>
+        </View>
+      ) : null}
+      <Text ref={ref} onLayout={measure} numberOfLines={open ? undefined : lines} style={style}>
         {text}
       </Text>
-      {clamped || open ? (
+      {more || open ? (
         <Pressable accessibilityRole="button" aria-expanded={open} accessibilityLabel={t(open ? 'title.overview.lessLabel' : 'title.overview.moreLabel')}
           onPress={() => setOpen((o) => !o)} hitSlop={8}
           style={({ hovered }: PressState) => ({ paddingVertical: 2, opacity: hovered ? 0.8 : 1 })}>

@@ -62,6 +62,26 @@ export function introsBefore(settings: LocalIntrosDto | null | undefined, item: 
 /** A video's address on the server (`base`: its API, lib/config.ts gatewayUrl). */
 export const introUrl = (base: string, id: string) => `${base}/Intros/File/${encodeURIComponent(id)}`;
 
+/** An intro that has not moved for this long is passed: none can be skipped by hand when locked. */
+export const INTRO_STALL_MS = 8000;
+
+/**
+ * Watches one intro: told its position (seconds) at each tick, says when it has not moved for INTRO_STALL_MS (its start
+ * included). `now` null: not counted (the page is hidden), and the count starts over.
+ */
+export function introStalled(): (position: number, now: number | null) => boolean {
+  let last = -1;
+  let since: number | null = null;
+  return (position, now) => {
+    if (now === null || since === null || position !== last) {
+      last = position;
+      since = now;
+      return false;
+    }
+    return now - since >= INTRO_STALL_MS;
+  };
+}
+
 /** The switches as last read, for a minute: an episode after another does not ask again. */
 let kept: { at: number; value: LocalIntrosDto | null } | null = null;
 const KEEP_MS = 60_000;

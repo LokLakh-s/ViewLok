@@ -1,5 +1,36 @@
 [
   {
+    "version": "0.101.4",
+    "date": "2026-12-30",
+    "items": [
+      {
+        "kind": "better",
+        "text": {
+          "fr": "Les intros passent comme au cinéma : rien par-dessus, ni bouton ni pointeur, et aucune touche ne les arrête.",
+          "en": "The intros play as at the cinema: nothing over them, no button nor pointer, and no key stops them."
+        },
+        "detail": {
+          "fr": "« Passer l’intro » ne s’affiche que si l’admin permet de les passer. Sur l’appli Android, elles passent en plein écran, en paysage. Si le navigateur refuse de lancer le son (une page ouverte depuis un lien), elles sont sautées et le lecteur demande « Lecture », comme sans intro.",
+          "en": "“Skip the intro” only shows when the admin lets members skip them. In the Android app, they play full screen, in landscape. When the browser refuses to start the sound (a page opened from a link), they are skipped and the player asks for “Play”, as without an intro."
+        }
+      },
+      {
+        "kind": "fixed",
+        "text": {
+          "fr": "Une intro qui se bloque est passée au bout de 8 secondes : le film démarre quand même.",
+          "en": "An intro that gets stuck is skipped after 8 seconds: the film starts all the same."
+        }
+      },
+      {
+        "kind": "fixed",
+        "text": {
+          "fr": "Sur l’appli Android, un long synopsis se lit enfin en entier : « Plus » apparaît sous le texte quand il est coupé.",
+          "en": "In the Android app, a long summary can at last be read in full: “More” shows under the text when it is cut."
+        }
+      }
+    ]
+  },
+  {
     "version": "0.101.3",
     "date": "2026-12-30",
     "items": [

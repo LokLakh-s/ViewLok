@@ -21,8 +21,6 @@ import {
 import { Pressable } from '@/ui/Pressable';
 import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
-import * as ScreenOrientation from 'expo-screen-orientation';
-import * as NavigationBar from 'expo-navigation-bar';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
@@ -58,6 +56,7 @@ import { trickplayPlan, type TrickplayPlan } from '@/lib/playback/trickplay';
 import { itemHref, liveHref, playerHref } from '@/lib/routes';
 import { progressOf } from '@/lib/liveTv';
 import { useNowNext } from './live';
+import { useFullScreen } from './fullScreen';
 import { usePictureSubtitles } from './usePictureSubtitles';
 // The player stays dark whatever the theme (ui/theme.ts playerColors).
 import { playerColors as colors, font, radius, space } from '../theme';
@@ -387,15 +386,7 @@ export function Player({ itemId, startSeconds, requested, userId, live: liveTv =
   const [, setTick] = useState(0);
   useEffect(() => engine.subscribe((e) => { if (e.type === 'state') setTick((n) => n + 1); }), [engine]);
 
-  // Full screen: landscape, the system's bars hidden (a swipe shows them for a moment); all back on leaving.
-  useEffect(() => {
-    void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => {});
-    void NavigationBar.setVisibilityAsync('hidden').catch(() => {});
-    return () => {
-      void ScreenOrientation.unlockAsync().catch(() => {});
-      void NavigationBar.setVisibilityAsync('visible').catch(() => {});
-    };
-  }, []);
+  useFullScreen();
 
   useEffect(() => {
     stillWatching.opened();

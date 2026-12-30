@@ -1,22 +1,27 @@
 // The intros before the item, in the Android app and on a TV (lib/intros.ts, useIntros.ts): each video full screen, one
-// after the other through ExoPlayer (expo-video), then `onDone`; « Passer l'intro » unless the administrator locked
-// them (the only thing to focus: a remote's first press lands on it). One the device cannot read is passed: the item
-// never waits on an intro. The web's: IntroStage.tsx.
+// after the other through ExoPlayer (expo-video), then `onDone`. Nothing over it, as a cinema's opening (the
+// administrator, 29/12/2026): no control, no system bar, landscape at once; « Passer l'intro » only when the
+// administrator lets members pass them (the only thing to focus: a remote's first press lands on it). One the device
+// cannot read, or that stops moving, is passed: the item never waits on an intro. The web's: IntroStage.tsx.
 
 import { useEffect, useMemo, useState } from 'react';
-import { BackHandler, Text, View } from 'react-native';
+import { BackHandler, StatusBar, Text, View } from 'react-native';
+import { useKeepAwake } from 'expo-keep-awake';
 import { createVideoPlayer, VideoView } from 'expo-video';
 import { Ionicons } from '@expo/vector-icons';
 import { t } from '@/i18n';
 import { gatewayUrl } from '@/lib/config';
-import { introUrl } from '@/lib/intros';
+import { introStalled, introUrl } from '@/lib/intros';
 import { Pressable } from '@/ui/Pressable';
+import { useFullScreen } from './fullScreen';
 import type { IntroPlan } from './useIntros';
 
 export function IntroStage({ plan, onDone, onLeave }: { plan: IntroPlan; onDone(): void; onLeave(): void }) {
   const [index, setIndex] = useState(0);
   const intro = plan.intros[index];
   const player = useMemo(() => createVideoPlayer(null), []);
+  useKeepAwake();
+  useFullScreen();
 
   useEffect(() => () => player.release(), [player]);
   useEffect(() => {
@@ -31,7 +36,12 @@ export function IntroStage({ plan, onDone, onLeave }: { plan: IntroPlan; onDone(
     ];
     player.replace({ uri: introUrl(gatewayUrl(), intro.Id), contentType: 'progressive' }, true);
     player.play();
-    return () => subs.forEach((s) => s.remove());
+    const stalled = introStalled();
+    const watch = setInterval(() => { if (stalled(player.currentTime, Date.now())) next(); }, 500);
+    return () => {
+      clearInterval(watch);
+      subs.forEach((s) => s.remove());
+    };
   }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
   // Android's back button leaves the player.
   useEffect(() => {
@@ -44,7 +54,8 @@ export function IntroStage({ plan, onDone, onLeave }: { plan: IntroPlan; onDone(
 
   return (
     <View accessibilityLabel={t('member.player.introLabel')} style={{ flex: 1, backgroundColor: '#000' }}>
-      {intro ? <VideoView player={player} nativeControls={false} contentFit="contain" style={{ flex: 1 }} /> : null}
+      <StatusBar hidden />
+      {intro ? <VideoView player={player} nativeControls={false} allowsPictureInPicture={false} contentFit="contain" style={{ flex: 1 }} /> : null}
       {intro && !plan.locked ? (
         <Pressable accessibilityRole="button" onPress={onDone}
           style={({ pressed }) => ({

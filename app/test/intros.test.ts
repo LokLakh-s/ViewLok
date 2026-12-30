@@ -4,7 +4,7 @@
 
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { forgetLocalIntros, introsBefore, introsFit, introsMayPlay, introUrl, loadLocalIntros, type LocalIntrosDto } from '../src/lib/intros';
+import { forgetLocalIntros, introsBefore, introsFit, introsMayPlay, introStalled, introUrl, INTRO_STALL_MS, loadLocalIntros, type LocalIntrosDto } from '../src/lib/intros';
 import { introFileProblem, introLength, introRefusal } from '../src/lib/jellycrowd/admin/intros';
 import type { JellyCrowdClient } from '../src/lib/jellycrowd/client';
 
@@ -43,6 +43,18 @@ test('which intros play before which item', () => {
   assert.deepEqual(introsBefore(ON, film, { ...FROM_START, startSeconds: 62 }), []);
 
   assert.equal(introUrl('/lokview-api', 'a b'), '/lokview-api/Intros/File/a%20b');
+});
+
+test('an intro that stops moving is passed, as none can be skipped by hand when locked', () => {
+  const stalled = introStalled();
+  assert.equal(stalled(0, 1000), false);
+  assert.equal(stalled(0, 1000 + INTRO_STALL_MS - 1), false, 'still loading');
+  assert.equal(stalled(0, 1000 + INTRO_STALL_MS), true, 'never started');
+  assert.equal(stalled(0.4, 9500), false, 'it moves');
+  assert.equal(stalled(0.9, 10_000), false);
+  assert.equal(stalled(0.9, null), false, 'the page hidden: not counted');
+  assert.equal(stalled(0.9, 60_000), false, 'seen again: the count starts over');
+  assert.equal(stalled(0.9, 60_000 + INTRO_STALL_MS), true, 'stuck');
 });
 
 test('the switches: asked once a minute at most; a failure is no intro', async () => {

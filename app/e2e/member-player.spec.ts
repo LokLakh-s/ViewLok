@@ -95,27 +95,34 @@ const introsOn = (o: Partial<LocalIntrosDto> = {}): LocalIntrosDto => ({
 });
 const stage = (page: Page) => page.getByRole('region', { name: 'Intro avant la vidéo' });
 const asked = (rec: Recorded, path: string) => rec.crowd.filter((c) => c.url.pathname === `/JellyCrowd${path}`);
-/** Waits until the intro's video plays (pressing "Lecture" if the browser wants it). */
+/** « Lecture » pressed on the item's page, as a member does: the browser lets the sound start. */
+async function pressPlay(page: Page, id: string) {
+  await page.goto(`/item/${id}`);
+  await page.getByRole('button', { name: 'Lecture', exact: true }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/player/${id}`));
+}
+/** Waits until the intro's video plays. */
 async function introPlaying(page: Page) {
   await expect(stage(page)).toBeVisible();
-  await expect.poll(async () => {
-    const play = stage(page).getByRole('button', { name: 'Lecture', exact: true });
-    if (await play.count()) await play.click();
-    return page.evaluate(() => { const v = document.querySelector('video'); return v && !v.paused ? v.currentTime : -1; });
-  }, { timeout: 15_000 }).toBeGreaterThan(0.3);
+  await expect.poll(() => page.evaluate(() => { const v = document.querySelector('video'); return v && !v.paused ? v.currentTime : -1; }), { timeout: 15_000 }).toBeGreaterThan(0.3);
 }
 const introEnds = (page: Page) => page.evaluate(() => { const v = document.querySelector('video')!; v.currentTime = v.duration - 0.3; });
 
 test('the server\'s intros: before a film, full window, not to be skipped, then the film; not when resuming', async ({ page, mock }) => {
   const rec = await mock({ jellycrowd: jellycrowdMock({ member: { localIntros: introsOn() } }) });
   await seedSession(page);
-  await page.goto('/player/movie-madmax');
+  await pressPlay(page, 'movie-madmax');
   await introPlaying(page);
   // Nothing of the film yet: Jellyfin is asked for it once the intro is over.
   expect(calls(rec, 'info')).toEqual([]);
   await expect(player(page)).toHaveCount(0);
-  await expect(stage(page).getByRole('button', { name: 'Passer l’intro' })).toHaveCount(0);
-  await page.keyboard.press('Enter');
+  // Nothing over it, as a cinema's opening: no button, no pointer; no key passes it nor stops it.
+  await expect(stage(page).getByRole('button')).toHaveCount(0);
+  await expect(stage(page)).toHaveCSS('cursor', 'none');
+  for (const key of ['Enter', ' ', 'ArrowRight', 'k']) await page.keyboard.press(key);
+  await page.evaluate(() => document.querySelector('video')!.pause());
+  const at = await currentTime(page);
+  await expect.poll(() => currentTime(page)).toBeGreaterThan(at + 0.2);
   await expect(stage(page)).toBeVisible();
   expect(asked(rec, '/Intros/File/intro-1').length).toBeGreaterThan(0);
   await shot(page, 'member-player-intro');
@@ -140,7 +147,7 @@ test('the server\'s intros, to be skipped: two before a first episode, in their 
     jellycrowd: jellycrowdMock({ member: { localIntros: introsOn({ NonSkippable: false, Intros: [{ Id: 'intro-1', Type: 'video/mp4' }, { Id: 'intro-2', Type: 'video/webm' }] }) } }),
   });
   await seedSession(page);
-  await page.goto('/player/ep-s1e1');
+  await pressPlay(page, 'ep-s1e1');
   await introPlaying(page);
   expect(asked(rec, '/Intros/File/intro-2')).toEqual([]);
   await introEnds(page);
