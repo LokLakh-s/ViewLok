@@ -45,6 +45,9 @@ A series shows its seasons, then their episodes. At the end of an episode, the n
 
 ## ▶️ The player
 
+Before a film or a show's first episode, your server may play its own intros, full screen, with **Skip the intro** if
+your admin allows it. Never when you resume.
+
 Move the mouse, or touch the screen, to show the controls. Hover the bar: the picture of that moment shows.
 
 - back 10 seconds, forward 30 (Settings › Playback sets them);

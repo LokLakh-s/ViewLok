@@ -194,6 +194,7 @@ Pull requests and translations are welcome: see [CONTRIBUTING.md](CONTRIBUTING.m
 ```sh
 cd gateway && npm ci && npm run typecheck && npm test
 cd app && npm ci && npm run typecheck && npm test && npm run export:web
+cd desktop && node --test test/unit.test.mjs
 ```
 
 ## 📜 Licence

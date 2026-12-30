@@ -40,8 +40,14 @@ version, with a link to its code.
 Administration › ViewLok settings › Menu and intros: videos of yours played before a film or a show's first episode, in
 every ViewLok app (the site, phones, computers and TVs), never when a playback resumes, on a live channel or when watching
 together. Send them from a computer, on the site: MP4 (H.264 and AAC) or WebM, up to 200 MB each, 10 at most. Each one
-can be turned off, moved or removed; one of them at random or all in their order; a member can pass them unless you
-choose otherwise. They are kept in `/data/intros`. Jellyfin's own apps do not play them.
+can be turned off, moved or removed; one of them at random or all in their order. They are kept in `/data/intros`.
+Jellyfin's own apps do not play them.
+
+They play as at the cinema: full screen, nothing over them, no pointer, and no key stops them (Escape still leaves the
+player). **Skip the intro** only shows if you let members skip them. On Android, they play in landscape, the system's
+bars hidden. A film never waits on an intro: one the device cannot play, or that stops moving for 8 seconds, is
+skipped. So are they all when the browser refuses to start their sound, on a page opened from a link rather than with
+Play: the player then asks for Play, as it does without an intro.
 
 A video the browser cannot play (HEVC, an MKV) is refused before it is sent. Convert it first, for example:
 

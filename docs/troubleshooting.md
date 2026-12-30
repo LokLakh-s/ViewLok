@@ -55,6 +55,10 @@ Videos go straight from Jellyfin to the member's browser or phone, through `JELL
 A video that stutters: Settings › Playback on this device lowers the quality for that device. The log says why a video
 is transcoded.
 
+**The intros are skipped**: the browser refused to start their sound, as it does on a page opened from a link; open the
+title and press Play. An intro that stops moving for 8 seconds, or that the device cannot play, is skipped too: convert
+it ([Intros before a film](configuration.md#intros-before-a-film)).
+
 ## 📥 Requests
 
 - **The catalogue is empty**: no TMDB API key (Administration › ViewLok settings › General).
