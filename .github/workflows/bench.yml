@@ -1,0 +1,64 @@
+# ViewLok's bench (scripts/bench/bench.py): its image, built as its users would, against a throwaway server for each
+# version of Jellyfin it supports: Jellyfin, Radarr, Sonarr, two real qBittorrent (the site's, and a peer that seeds) and
+# a fake TMDB; its web app in a real browser; and an installation made from this repository's docker-compose.yml and
+# docs alone. By hand, or at a push to main whose last commit says "[bench]": never at each push (about 30 minutes).
+# Every container is the run's, on a network of its own, without a published port. The reports: the run's artifact.
+name: Bench
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'gateway/**', 'scripts/bench/**', '.github/workflows/bench.yml']
+  workflow_dispatch:
+    inputs:
+      jellyfin:
+        description: "Jellyfin's versions (tags of jellyfin/jellyfin), separated by spaces"
+        type: string
+        default: "10.11 12"
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[bench]') }}
+    # A newer bench replaces the one running. On the job, not the workflow: a push without "[bench]" never stops one.
+    concurrency:
+      group: bench-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    # The image's build (about 10 min), then about 10 min for each version of Jellyfin.
+    timeout-minutes: 90
+    env:
+      RUN: ${{ github.run_id }}
+      IMAGE: viewlok-bench:${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build --build-arg WORKERS=2 -t "$IMAGE" .
+      - name: The bench
+        env:
+          VERSIONS: ${{ inputs.jellyfin || '10.11 12' }}
+          OUT: ${{ runner.temp }}/bench
+        run: |
+          mkdir -p "$OUT"
+          status=0
+          for v in $VERSIONS; do
+            [[ "$v" =~ ^[0-9][0-9.]*$ ]] || { echo "not a version: $v"; status=1; continue; }
+            python3 scripts/bench/bench.py --viewlok "$IMAGE" --jellyfin "$v" --name "viewlok-bench-$RUN-$v" --out "$OUT/jellyfin-$v" --repo . || status=1
+          done
+          exit "$status"
+      - name: The reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bench
+          retention-days: 14
+      - name: Clean up
+        if: always()
+        run: |
+          docker ps -aq --filter "name=viewlok-bench-$RUN-" | xargs -r docker rm -f -v
+          docker network ls -q --filter "name=viewlok-bench-$RUN-" | xargs -r docker network rm
+          docker volume ls -q --filter "name=viewlok-bench-$RUN-" | xargs -r docker volume rm
+          docker image rm -f "$IMAGE" 2>/dev/null || true

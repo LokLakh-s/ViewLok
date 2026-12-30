@@ -1,8 +1,7 @@
 # Contributing
 
-This repository is generated: each version is exported from the repository where ViewLok is developed, as one commit,
-and the history before the first release brings the code in part by part. A pull request is welcome all the same: it is applied there, under your name, at the same paths, and comes out with the next
-version. It is therefore closed here rather than merged.
+ViewLok is developed here. A pull request is welcome: the CI (`.github/workflows/ci.yml`) runs on it, then it is
+reviewed and merged here.
 
 Code, comments and commit messages are in English. The app's texts are in English and French
 (`app/src/i18n/en`, `app/src/i18n/fr`), both complete.

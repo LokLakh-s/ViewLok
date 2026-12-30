@@ -1,0 +1,157 @@
+# ViewLok's CI, at each push to main and each pull request: gitleaks, types, unit tests and the web app built; the Docker
+# image built and started; the Android app when its native project changed; Playwright, every server mocked (app/e2e),
+# with the desktop app's first launch when it changed (scripts/ci/e2e-plan.mjs chooses; "[full e2e]" in the last
+# commit's message: the whole suite, before a release). On GitHub's machines only. It publishes nothing: a release is
+# release.yml's, from a tag; the bench against real Jellyfin servers is bench.yml's.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE', 'scripts/bench/**', '.github/workflows/bench.yml', '.github/workflows/release.yml']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE', 'scripts/bench/**', '.github/workflows/bench.yml', '.github/workflows/release.yml']
+
+# A test: a newer push replaces the run under way.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      android: ${{ steps.plan.outputs.android }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Choose the e2e
+        id: plan
+        env:
+          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: node --test scripts/ci/e2e-plan.test.mjs && node scripts/ci/e2e-plan.mjs
+      - name: Secrets (gitleaks)
+        run: PATH="$(scripts/ci/gitleaks.sh):$PATH" gitleaks dir . --no-banner --redact --verbose
+      - name: App (types, tests, web app)
+        working-directory: app
+        env:
+          CI: '1'
+          EXPO_NO_TELEMETRY: '1'
+        run: npm ci --no-audit --no-fund && npm run typecheck && npm test && npm run export:web
+      - name: Gateway (types, tests)
+        working-directory: gateway
+        run: npm ci --no-audit --no-fund && npm run typecheck && npm test
+      - name: Desktop app (tests)
+        working-directory: desktop
+        run: node --test test/unit.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: app/dist
+          retention-days: 1
+
+  # The image, built as its users would, then started without network: never sent anywhere.
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build --build-arg WORKERS=2 -t viewlok-try .
+      - name: Start and check
+        run: scripts/ci/image-check.sh viewlok-try viewlok-try
+
+  # The Android app, built as its users would: that it compiles, and takes a server in http. The APK goes nowhere.
+  android:
+    needs: tests
+    if: ${{ needs.tests.outputs.android == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          ABIS=arm64-v8a JOBS=4 scripts/build-android.sh
+          grep -q 'usesCleartextTraffic="true"' android/app/src/main/AndroidManifest.xml
+          ls -l android/viewlok-*.apk
+
+  e2e:
+    name: ${{ matrix.name }}
+    needs: tests
+    if: ${{ needs.tests.outputs.matrix != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.tests.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: app/dist
+      - name: Dependencies
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps --only-shell chromium
+          mkdir -p e2e/screenshots
+      # The browser reaches nothing outside (app/playwright.config.ts).
+      - name: Playwright (every server mocked)
+        working-directory: app
+        env:
+          CI: '1'
+          GUIDE_SHOTS: ${{ matrix.guide && '1' || '' }}
+        run: npx playwright test ${{ matrix.args }} --workers=4
+      # The desktop app asks for its server: in a real window (Xvfb), against a server of the test's own. Ubuntu 24.04
+      # keeps Electron's sandbox from its user namespaces unless told otherwise.
+      - name: Desktop app (first launch)
+        if: ${{ !cancelled() && matrix.desktop }}
+        working-directory: desktop
+        env:
+          OUT: ${{ github.workspace }}/app/e2e/screenshots/desktop
+        run: |
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0
+          command -v xvfb-run > /dev/null || sudo apt-get install -y -q xvfb
+          npm ci --no-audit --no-fund
+          [ -d node_modules/electron/dist ] || node node_modules/electron/install.js
+          xvfb-run -a node test/setup.mjs
+      # What the page held at each failure, in the log: the first ones say enough.
+      - name: The failures' pages
+        if: ${{ failure() }}
+        working-directory: app
+        run: |
+          find test-results -name error-context.md | sort | head -5 | while read -r file; do
+            echo "::group::$file"
+            head -c 20000 "$file"
+            echo "::endgroup::"
+          done
+      - name: Screenshots and traces
+        if: ${{ failure() || matrix.guide || contains(github.event.head_commit.message, '[full e2e]') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-${{ matrix.guide && 'guide' || 'tests' }}-${{ github.run_attempt }}
+          path: |
+            app/e2e/screenshots
+            app/test-results
+          retention-days: 7
